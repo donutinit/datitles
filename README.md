@@ -184,14 +184,17 @@ que el zoom sea más lento o más rápido, alargas o acortas el clip.
 ## crash zoom
 
 Un zoom out rápido con motion blur. Es el mismo nodo Transform del zoom, pero solo va hacia
-afuera: empieza en el zoom que pidas y termina en 100%. También dura lo que dure el clip: para un
-crash de 8 cuadros, corta el clip o el clip de ajuste a 8 cuadros.
+afuera: se queda quieto en el zoom que pidas, luego sale disparado y termina en 100%. También dura
+lo que dure el clip: para un crash de 8 cuadros, corta el clip o el clip de ajuste a 8 cuadros.
 
-- **Zoom (%).** De dónde arranca. Viene en 135% y no baja de 100%.
-- **Curva.** Las mismas que en el zoom. Viene en exponencial, suavizada al terminar: sale
-  disparado en los primeros cuadros y frena al llegar a 100%.
+- **Zoom (%).** De dónde arranca. Viene en 145% y no baja de 100%.
+- **Espera (cuadros).** Cuántos cuadros se queda quieto en ese zoom antes de salir. Viene en 1: el
+  primer cuadro sale nítido, sin blur, y el zoom entra desde el segundo. En 0 se mueve desde el
+  primer cuadro.
+- **Curva.** Las mismas que en el zoom. Viene en circular, suavizada al terminar: sale disparado y
+  frena al llegar a 100%.
 - **Ancla.** Igual que en el zoom.
-- **Motion blur.** Viene prendido, con calidad 7 y obturador de 200°. Si la reproducción se traba
+- **Motion blur.** Viene prendido, con calidad 7 y obturador de 190°. Si la reproducción se traba
   mientras editas, baja la calidad y súbela antes de renderizar.
 
 ## probar sin Resolve

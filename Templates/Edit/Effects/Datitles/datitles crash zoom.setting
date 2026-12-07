@@ -1,0 +1,118 @@
+{
+	Tools = ordered() {
+		crashzoom = GroupOperator {
+			CtrlWZoom = false,
+			CustomData = {
+				Path = {
+					Map = {
+						["Setting:"] = "Templates:\\Edit\\Effects\\Datitles\\"
+					}
+				},
+			},
+			Inputs = ordered() {
+				MainInput1 = InstanceInput { SourceOp = "CrashZoom", Source = "Input", },
+				Input1 = InstanceInput { SourceOp = "CrashZoom", Source = "Escala", Default = 135, },
+				Input2 = InstanceInput { SourceOp = "CrashZoom", Source = "Curva", Default = 6, },
+				Input3 = InstanceInput { SourceOp = "CrashZoom", Source = "Suavizar", Default = 2, },
+				Input4 = InstanceInput { SourceOp = "CrashZoom", Source = "Punto", },
+				Input5 = InstanceInput { SourceOp = "CrashZoom", Source = "BlurNest", },
+				Input6 = InstanceInput { SourceOp = "CrashZoom", Source = "MotionBlur", Name = "Prendido", Default = 1, },
+				Input7 = InstanceInput { SourceOp = "CrashZoom", Source = "Quality", Name = "Calidad", Default = 7, },
+				Input8 = InstanceInput { SourceOp = "CrashZoom", Source = "ShutterAngle", Name = "Obturador (°)", Default = 200, },
+			},
+			Outputs = {
+				MainOutput1 = InstanceOutput { SourceOp = "CrashZoom", Source = "Output", }
+			},
+			ViewInfo = GroupInfo {
+				Pos = { 0, 0 },
+				Flags = { AllowPan = false, AutoSnap = true, RemoveRouters = true },
+				Direction = "Horizontal",
+				PipeStyle = "Direct",
+				Scale = 1,
+				Offset = { 0, 0 }
+			},
+			Tools = ordered() {
+				CrashZoom = Transform {
+					CtrlWZoom = false,
+					Inputs = {
+						Avance = Input { Expression = ":local first, last = comp.RenderStart, comp.RenderEnd\nlocal t = last > first and (time - first) / (last - first) or 1\nt = math.min(math.max(t, 0), 1)\nlocal curva, suavizar = CrashZoom.Curva, CrashZoom.Suavizar\nif curva == 0 then return t end\nlocal function lento(u)\n  if curva == 1 then return 1 - math.cos(u * math.pi / 2) end\n  if curva == 6 then return (2 ^ (10 * u) - 1) / 1023 end\n  if curva == 7 then return 1 - math.sqrt(1 - u * u) end\n  return u ^ curva\nend\nif suavizar == 1 then return lento(t) end\nif suavizar == 2 then return 1 - lento(1 - t) end\nif t < 0.5 then return lento(2 * t) / 2 end\nreturn 1 - lento(2 - 2 * t) / 2", },
+						Size = Input { Expression = "(CrashZoom.Escala / 100) ^ (1 - CrashZoom.Avance)", },
+						Center = Input { Expression = ":local s = CrashZoom.Size\nlocal x = math.min(math.max(CrashZoom.Punto.X, 0), 1)\nlocal y = math.min(math.max(CrashZoom.Punto.Y, 0), 1)\nreturn Point(x + s * (0.5 - x), y + s * (0.5 - y))", },
+						MotionBlur = Input { Value = 1, },
+						Quality = Input { Value = 7, },
+						ShutterAngle = Input { Value = 200, },
+					},
+					ViewInfo = OperatorInfo { Pos = { 0, 0 } },
+					UserControls = ordered() {
+						Escala = {
+							LINKS_Name = "Zoom (%)",
+							LINKID_DataType = "Number",
+							INPID_InputControl = "SliderControl",
+							INP_Default = 135,
+							INP_MinScale = 100,
+							INP_MaxScale = 300,
+							INP_MinAllowed = 100,
+						},
+						Curva = {
+							LINKS_Name = "Curva",
+							LINKID_DataType = "Number",
+							INPID_InputControl = "ComboControl",
+							CC_LabelPosition = "Horizontal",
+							INP_Default = 6,
+							INP_Integer = true,
+							{ CCS_AddString = "Lineal" },
+							{ CCS_AddString = "Seno" },
+							{ CCS_AddString = "Cuadrática" },
+							{ CCS_AddString = "Cúbica" },
+							{ CCS_AddString = "Cuártica" },
+							{ CCS_AddString = "Quíntica" },
+							{ CCS_AddString = "Exponencial" },
+							{ CCS_AddString = "Circular" },
+						},
+						Suavizar = {
+							LINKS_Name = "Suavizar",
+							LINKID_DataType = "Number",
+							INPID_InputControl = "ComboControl",
+							CC_LabelPosition = "Horizontal",
+							INP_Default = 2,
+							INP_Integer = true,
+							{ CCS_AddString = "Al empezar y al terminar" },
+							{ CCS_AddString = "Al empezar" },
+							{ CCS_AddString = "Al terminar" },
+						},
+						Punto = {
+							LINKS_Name = "Ancla",
+							LINKID_DataType = "Point",
+							INPID_InputControl = "OffsetControl",
+							INPID_PreviewControl = "CrosshairControl",
+							CHC_Style = "DiagonalCross",
+							ICS_ControlPage = "Controls",
+							INP_External = false,
+							INP_DefaultX = 0.5,
+							INP_DefaultY = 0.5,
+						},
+						BlurNest = {
+							LINKS_Name = "Motion blur",
+							LINKID_DataType = "Number",
+							INPID_InputControl = "LabelControl",
+							LBLC_DropDownButton = true,
+							LBLC_NumInputs = 3,
+							INP_Integer = false,
+							INP_Default = 1,
+							INP_Passive = true,
+							INP_SplineType = "Default",
+						},
+						Avance = {
+							LINKS_Name = "Avance",
+							LINKID_DataType = "Number",
+							INPID_InputControl = "SliderControl",
+							INP_Default = 0,
+							IC_Visible = false,
+						},
+					},
+				},
+			},
+		},
+	},
+	ActiveTool = "crashzoom"
+}

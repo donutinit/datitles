@@ -1,7 +1,8 @@
 # datitles
 
 Títulos para DaVinci Resolve: créditos que suben, tarjetas de inicio, cintillos, un efecto de
-película con halo, grano, viñeta y gate weave, y un zoom in o zoom out con curvas y punto ancla.
+película con halo, grano, viñeta y gate weave, un zoom in o zoom out con curvas y punto ancla, y
+un crash zoom.
 Escribes el texto, sueltas el título en la línea de tiempo y la animación dura lo que dure el clip.
 
 ![Un cuadro de créditos hecho con datitles](docs/preview.png)
@@ -17,9 +18,10 @@ Escribes el texto, sueltas el título en la línea de tiempo y la animación dur
 | Titles > Datitles > datitles cintillo | nombre y cargo en el tercio inferior |
 | Effects > Datitles > datitles pelicula | halo por canal, grano, viñeta y gate weave |
 | Effects > Datitles > datitles zoom | zoom in o zoom out con curva y punto ancla |
+| Effects > Datitles > datitles crash zoom | zoom out rápido con motion blur |
 
-Los títulos son dos Fuses de Lua (`Fuses/`) envueltos en plantillas de Fusion. La película y el
-zoom usan solo nodos de Fusion. Todo es Lua y nodos nativos (sin DCTL ni OFX), así que corre en
+Los títulos son dos Fuses de Lua (`Fuses/`) envueltos en plantillas de Fusion. La película y los
+zooms usan solo nodos de Fusion. Todo es Lua y nodos nativos (sin DCTL ni OFX), así que corre en
 Resolve gratis y en Studio.
 
 ## instalar
@@ -39,8 +41,8 @@ En Windows copia a mano, dentro de
 - la carpeta `Templates\Edit\Titles\Datitles` a `Templates\Edit\Titles\`
 - la carpeta `Templates\Edit\Effects\Datitles` a `Templates\Edit\Effects\`
 
-Reinicia Resolve. Los títulos quedan en Effects > Toolbox > Titles > Datitles, y la película y el
-zoom en Effects > Toolbox > Effects > Datitles. Si tenías la versión 0.1, borra el
+Reinicia Resolve. Los títulos quedan en Effects > Toolbox > Titles > Datitles, y la película y los
+zooms en Effects > Toolbox > Effects > Datitles. Si tenías la versión 0.1, borra el
 `Templates\Edit\Titles\datitles.setting` suelto (`install.sh` lo hace solo).
 
 Las fuentes son todas de Google Fonts, con licencia OFL:
@@ -179,6 +181,19 @@ que el zoom sea más lento o más rápido, alargas o acortas el clip.
   pena en zooms rápidos. Calidad es cuántas muestras toma por cuadro: más se ve mejor y tarda más
   en renderizar.
 
+## crash zoom
+
+Un zoom out rápido con motion blur. Es el mismo nodo Transform del zoom, pero solo va hacia
+afuera: empieza en el zoom que pidas y termina en 100%. También dura lo que dure el clip: para un
+crash de 8 cuadros, corta el clip o el clip de ajuste a 8 cuadros.
+
+- **Zoom (%).** De dónde arranca. Viene en 135% y no baja de 100%.
+- **Curva.** Las mismas que en el zoom. Viene en exponencial, suavizada al terminar: sale
+  disparado en los primeros cuadros y frena al llegar a 100%.
+- **Ancla.** Igual que en el zoom.
+- **Motion blur.** Viene prendido, con calidad 7 y obturador de 200°. Si la reproducción se traba
+  mientras editas, baja la calidad y súbela antes de renderizar.
+
 ## probar sin Resolve
 
 `dev/preview` simula la parte de la API de Fusion que usan los Fuses. Revisa que los Fuses estén
@@ -192,6 +207,7 @@ dev/preview -p inicio -t ejemplos/inicio.txt -s 36
 dev/preview -p cintillo -s 5 -v "Name=Nombre Apellido" -v Role=Dirección 60
 dev/preview -p pelicula -t ejemplos/inicio.txt -s 36 160
 dev/preview -p zoom -t ejemplos/inicio.txt -s 36 -e Escala=200 -e Punto=0,1
+dev/preview -p "crash zoom" -t ejemplos/inicio.txt -s 36 -e Punto=0,1 60 120 400
 ```
 
 `-p` elige la plantilla (por omisión, creditos) y `-v ID=VALOR` cambia una entrada, por ejemplo
@@ -214,10 +230,11 @@ abre un issue con tu versión de Resolve y una captura.
 datitles is a family of DaVinci Resolve titles: a rolling end-credits crawl, centered opening
 title cards with fades, two alternative credit looks, a lower third, a film-look effect with
 per-channel halation, grain, vignette and gate weave, and a lightweight zoom in/zoom out effect
-(a single Transform node) with easing curves and an anchor point. Credits are written as plain text
-(`Role | Name`, `# Title`, `## Closing`, plain lines for departments). It ships as two Lua Fuses
-plus Edit page templates in a `Datitles` folder; run `./install.sh` on macOS or Linux, or copy
-the files into your Fusion folder on Windows. Works on the free version.
+(a single Transform node) with easing curves and an anchor point, plus a zoom-out-only crash zoom
+with motion blur on by default. Credits are written as plain text (`Role | Name`, `# Title`,
+`## Closing`, plain lines for departments). It ships as two Lua Fuses plus Edit page templates
+in a `Datitles` folder; run `./install.sh` on macOS or Linux, or copy the files into your Fusion
+folder on Windows. Works on the free version.
 
 ## licencia
 

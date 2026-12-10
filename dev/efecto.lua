@@ -20,10 +20,12 @@ local KNOWN = {
 		"MotionBlur", "Quality", "ShutterAngle" },
 	Shake = { "LockXY", "XMinimum", "XMaximum", "YMinimum", "YMaximum", "Smoothness", "RandomSeed" },
 	EllipseMask = { "Filter", "SoftEdge", "Invert", "Width", "Height", "Center", "BorderWidth" },
+	RectangleMask = { "Filter", "SoftEdge", "Invert", "Width", "Height", "Center", "BorderWidth", "CornerRadius",
+		"Angle" },
 }
 
 -- Lo que sale de cada tipo de nodo.
-local OUTPUTS = { Shake = "Position", EllipseMask = "Mask" }
+local OUTPUTS = { Shake = "Position", EllipseMask = "Mask", RectangleMask = "Mask" }
 
 local function set(list)
 	local s = {}
@@ -148,15 +150,16 @@ return function(group, report, render)
 	-- Expresiones: Lua con time, comp, Point, las entradas del mismo nodo por su id y las de los
 	-- demás como Nodo.Entrada. Si empiezan con ":" son varias líneas que terminan en return.
 	local duration = render and render.duration or 24 * 60
+	local format = { Rate = 24, Width = render and render.width or 1920, Height = render and render.height or 1080 }
 	local comp = {
 		RenderStart = 0,
 		RenderEnd = duration - 1,
 		GetPrefs = function(_, name)
-			local prefs = { Comp = { FrameFormat = { Rate = 24 } } }
 			if name == nil then
-				return prefs
+				return { Comp = { FrameFormat = format } }
 			end
-			return name == "Comp.FrameFormat.Rate" and 24 or nil
+			local key = name:match("^Comp%.FrameFormat%.(%a+)$")
+			return key and format[key]
 		end,
 	}
 	local function Point(x, y)

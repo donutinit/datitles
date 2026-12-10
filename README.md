@@ -1,8 +1,8 @@
 # datitles
 
 Títulos para DaVinci Resolve: créditos que suben, tarjetas de inicio, cintillos, un efecto de
-película con halo, grano, viñeta y gate weave, un zoom in o zoom out con curvas y punto ancla, y
-un crash zoom.
+película con halo, grano, viñeta y gate weave, un zoom in o zoom out con curvas y punto ancla, un
+crash zoom y barras de cine con las relaciones de aspecto de película.
 Escribes el texto, sueltas el título en la línea de tiempo y la animación dura lo que dure el clip.
 
 ![Un cuadro de créditos hecho con datitles](docs/preview.png)
@@ -19,9 +19,10 @@ Escribes el texto, sueltas el título en la línea de tiempo y la animación dur
 | Effects > Datitles > datitles pelicula | halo por canal, grano, viñeta y gate weave |
 | Effects > Datitles > datitles zoom | zoom in o zoom out con curva y punto ancla |
 | Effects > Datitles > datitles crash zoom | zoom out rápido con motion blur |
+| Effects > Datitles > datitles barras | barras de cine arriba y abajo o a los lados |
 
-Los títulos son dos Fuses de Lua (`Fuses/`) envueltos en plantillas de Fusion. La película y los
-zooms usan solo nodos de Fusion. Todo es Lua y nodos nativos (sin DCTL ni OFX), así que corre en
+Los títulos son dos Fuses de Lua (`Fuses/`) envueltos en plantillas de Fusion. La película, los
+zooms y las barras usan solo nodos de Fusion. Todo es Lua y nodos nativos (sin DCTL ni OFX), así que corre en
 Resolve gratis y en Studio.
 
 ## instalar
@@ -41,8 +42,8 @@ En Windows copia a mano, dentro de
 - la carpeta `Templates\Edit\Titles\Datitles` a `Templates\Edit\Titles\`
 - la carpeta `Templates\Edit\Effects\Datitles` a `Templates\Edit\Effects\`
 
-Reinicia Resolve. Los títulos quedan en Effects > Toolbox > Titles > Datitles, y la película y los
-zooms en Effects > Toolbox > Effects > Datitles. Si tenías la versión 0.1, borra el
+Reinicia Resolve. Los títulos quedan en Effects > Toolbox > Titles > Datitles, y los efectos en
+Effects > Toolbox > Effects > Datitles. Si tenías la versión 0.1, borra el
 `Templates\Edit\Titles\datitles.setting` suelto (`install.sh` lo hace solo).
 
 Las fuentes son todas de Google Fonts, con licencia OFL:
@@ -197,6 +198,29 @@ lo que dure el clip: para un crash de 8 cuadros, corta el clip o el clip de ajus
 - **Motion blur.** Viene prendido, con calidad 7 y obturador de 190°. Si la reproducción se traba
   mientras editas, baja la calidad y súbela antes de renderizar.
 
+## barras
+
+Barras negras para que el cuadro quede en una relación de aspecto de cine. Están pensadas para un
+clip de ajuste encima del tramo que quieras, así tapan por igual el metraje y los títulos. Para
+ponerlas en todo el timeline, Resolve ya trae Timeline > Output Blanking.
+
+- **Relación.** Las de película, de la más angosta a la más ancha: 1.33 (cine mudo y 4:3), 1.37
+  (Academy), 1.43 (IMAX 70 mm), 1.66 (panorámica europea), 1.85 (panorámica, flat), 1.90 (IMAX
+  digital), 2.00 (Univisium), 2.20 (70 mm, Todd-AO), 2.35 (CinemaScope hasta 1970), 2.39
+  (anamórfico o scope, la de hoy), 2.55 (el primer CinemaScope) y 2.76 (Ultra Panavision 70). Viene
+  en 2.39. Si la relación es más ancha que el cuadro, las barras van arriba y abajo; si es más
+  angosta, a los lados. En un timeline 16:9, de 1.33 a 1.66 salen a los lados y de 1.85 en
+  adelante, arriba y abajo.
+- **Personalizada (:1).** Cualquier otra relación, por ejemplo 0.5625 para una ventana vertical
+  9:16. Solo cuenta con Relación en Personalizada.
+- **Opacidad.** En 1 las barras son negras; más abajo dejan ver el cuadro.
+- **Animación.** Entrada y Salida son los cuadros que tardan las barras en entrar al principio del
+  clip y en salir al final. En 0 están puestas del primer cuadro al último. Curva es la misma lista
+  del zoom, siempre suavizada al empezar y al terminar; viene en cúbica.
+
+Las barras salen del tamaño del timeline y miden píxeles enteros, las dos iguales (138 px en 1080p
+con 2.39), así que el borde queda nítido.
+
 ## probar sin Resolve
 
 `dev/preview` simula la parte de la API de Fusion que usan los Fuses. Revisa que los Fuses estén
@@ -211,13 +235,15 @@ dev/preview -p cintillo -s 5 -v "Name=Nombre Apellido" -v Role=Dirección 60
 dev/preview -p pelicula -t ejemplos/inicio.txt -s 36 160
 dev/preview -p zoom -t ejemplos/inicio.txt -s 36 -e Escala=200 -e Punto=0,1
 dev/preview -p "crash zoom" -t ejemplos/inicio.txt -s 36 -e Punto=0,1 60 120 400
+dev/preview -p barras -b papel -s 10 -e Relacion=1 -e Entrada=24 0 12 24 120
 ```
 
 `-p` elige la plantilla (por omisión, creditos) y `-v ID=VALOR` cambia una entrada, por ejemplo
 `-v Rows=1`. Los efectos se prueban encima de los cuadros de otra plantilla sobre negro (`-b`, por
 omisión inicio), con una aproximación en numpy: sirve para ver la intención, no para calibrarla, y
 no hace motion blur. `-e ID=VALOR` cambia una entrada del efecto, por ejemplo `-e Sentido=1` o
-`-e Punto=0.2,0.8`.
+`-e Punto=0.2,0.8`. Las barras son negras: pruébalas sobre papel (`-b papel`), que tiene fondo
+sólido.
 Si cambias el código, edita `src/` y corre `dev/build`, que arma los archivos de `Fuses/`.
 
 El simulador no reemplaza a Resolve: confirma la maqueta y que las llamadas sigan los ejemplos
@@ -234,7 +260,8 @@ datitles is a family of DaVinci Resolve titles: a rolling end-credits crawl, cen
 title cards with fades, two alternative credit looks, a lower third, a film-look effect with
 per-channel halation, grain, vignette and gate weave, and a lightweight zoom in/zoom out effect
 (a single Transform node) with easing curves and an anchor point, plus a zoom-out-only crash zoom
-with motion blur on by default. Credits are written as plain text (`Role | Name`, `# Title`,
+with motion blur on by default, and letterbox or pillarbox bars with classic film aspect ratios
+for an adjustment clip. Credits are written as plain text (`Role | Name`, `# Title`,
 `## Closing`, plain lines for departments). It ships as two Lua Fuses plus Edit page templates
 in a `Datitles` folder; run `./install.sh` on macOS or Linux, or copy the files into your Fusion
 folder on Windows. Works on the free version.

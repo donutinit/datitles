@@ -21,11 +21,14 @@ local KNOWN = {
 	Shake = { "LockXY", "XMinimum", "XMaximum", "YMinimum", "YMaximum", "Smoothness", "RandomSeed" },
 	EllipseMask = { "Filter", "SoftEdge", "Invert", "Width", "Height", "Center", "BorderWidth" },
 	RectangleMask = { "Filter", "SoftEdge", "Invert", "Width", "Height", "Center", "BorderWidth", "CornerRadius",
-		"Angle" },
+		"Angle", "EffectMask" },
+	BitmapMask = { "Image", "Channel", "Invert", "Low", "High", "SoftEdge" },
+	ErodeDilate = { "Input", "EffectMask", "Blend", "LockXY", "XAmount", "YAmount", "Filter", "Red", "Green", "Blue",
+		"Alpha" },
 }
 
 -- Lo que sale de cada tipo de nodo.
-local OUTPUTS = { Shake = "Position", EllipseMask = "Mask", RectangleMask = "Mask" }
+local OUTPUTS = { Shake = "Position", EllipseMask = "Mask", RectangleMask = "Mask", BitmapMask = "Mask" }
 
 local function set(list)
 	local s = {}
@@ -68,6 +71,10 @@ return function(group, report, render)
 		local ids = set(known or {})
 		for id, uc in pairs(t.UserControls or {}) do
 			ids[id] = uc
+			if uc.INPS_ExecuteOnChange then
+				local fn, err = loadstring(uc.INPS_ExecuteOnChange, "=" .. name .. "." .. id)
+				check(fn, name .. "." .. id .. ": el script no se entiende: " .. tostring(err))
+			end
 		end
 		inputsOf[name] = ids
 		for id, input in pairs(t.Inputs or {}) do
@@ -197,6 +204,9 @@ return function(group, report, render)
 				v = setfenv(compiled[key], env(name, time, memo))()
 			elseif input.Value ~= nil then
 				v = input.Value
+			elseif input.SourceOp or (name == main.SourceOp and id == main.Source) then
+				-- De una imagen solo se sabe el tamaño.
+				v = { OriginalWidth = format.Width, OriginalHeight = format.Height }
 			elseif type(uc) == "table" then
 				if uc.LINKID_DataType == "Point" then
 					v = { uc.INP_DefaultX or 0.5, uc.INP_DefaultY or 0.5 }

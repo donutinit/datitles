@@ -2,7 +2,7 @@
 
 Títulos para DaVinci Resolve: créditos que suben, tarjetas de inicio, cintillos, un efecto de
 película con halo, grano, viñeta y gate weave, un zoom in o zoom out con curvas y punto ancla, un
-crash zoom y barras de cine con las relaciones de aspecto de película.
+crash zoom, barras de cine con las relaciones de aspecto de película y un marco negro.
 Escribes el texto, sueltas el título en la línea de tiempo y la animación dura lo que dure el clip.
 
 ![Un cuadro de créditos hecho con datitles](docs/preview.png)
@@ -20,9 +20,10 @@ Escribes el texto, sueltas el título en la línea de tiempo y la animación dur
 | Effects > Datitles > datitles zoom | zoom in o zoom out con curva y punto ancla |
 | Effects > Datitles > datitles crash zoom | zoom out rápido con motion blur |
 | Effects > Datitles > datitles barras | barras de cine arriba y abajo o a los lados |
+| Effects > Datitles > datitles marco | marco negro por los cuatro lados |
 
 Los títulos son dos Fuses de Lua (`Fuses/`) envueltos en plantillas de Fusion. La película, los
-zooms y las barras usan solo nodos de Fusion. Todo es Lua y nodos nativos (sin DCTL ni OFX), así que corre en
+zooms, las barras y el marco usan solo nodos de Fusion. Todo es Lua y nodos nativos (sin DCTL ni OFX), así que corre en
 Resolve gratis y en Studio.
 
 ## instalar
@@ -221,6 +222,25 @@ ponerlas en todo el timeline, Resolve ya trae Timeline > Output Blanking.
 Las barras salen del tamaño del timeline y miden píxeles enteros, las dos iguales (138 px en 1080p
 con 2.39), así que el borde queda nítido.
 
+## marco
+
+Un marco negro alrededor del clip, de esquinas rectas. Suéltalo en el clip que quieras. Va por
+dentro: tapa la orilla de la imagen, no la encoge.
+
+- **Izquierda, Derecha, Arriba y Abajo.** El grosor de cada borde. Vienen en 40; en 0 ese borde no
+  lleva marco.
+- **Enlazar.** Une izquierda con derecha y arriba con abajo; vienen prendidos. Enlazados, mover uno
+  mueve al otro. Al prenderlo, manda el de la izquierda o el de arriba. Si animas un par enlazado,
+  pon los keyframes en ese mismo.
+- **Opacidad.** En 1 el marco es negro; más abajo deja ver el clip.
+
+Sigue solo la orilla visible del clip: crop, posición, zoom y rotación del Inspector, también con
+keyframes. Resolve aplica todo eso antes que el efecto, así que el marco se dibuja donde termina la
+imagen o, si el clip se sale del cuadro, en la orilla del cuadro. En un clip con transparencia, como
+un logo en PNG, sigue la forma del logo.
+
+El grosor va en píxeles de un timeline de 1080 y se escala con él, así que en 4K se ve igual.
+
 ## probar sin Resolve
 
 `dev/preview` simula la parte de la API de Fusion que usan los Fuses. Revisa que los Fuses estén
@@ -236,13 +256,14 @@ dev/preview -p pelicula -t ejemplos/inicio.txt -s 36 160
 dev/preview -p zoom -t ejemplos/inicio.txt -s 36 -e Escala=200 -e Punto=0,1
 dev/preview -p "crash zoom" -t ejemplos/inicio.txt -s 36 -e Punto=0,1 60 120 400
 dev/preview -p barras -b papel -s 10 -e Relacion=1 -e Entrada=24 0 12 24 120
+dev/preview -p marco -b papel -s 10 -e EnlaceX=0 -e Grosor=80 120
 ```
 
 `-p` elige la plantilla (por omisión, creditos) y `-v ID=VALOR` cambia una entrada, por ejemplo
 `-v Rows=1`. Los efectos se prueban encima de los cuadros de otra plantilla sobre negro (`-b`, por
 omisión inicio), con una aproximación en numpy: sirve para ver la intención, no para calibrarla, y
 no hace motion blur. `-e ID=VALOR` cambia una entrada del efecto, por ejemplo `-e Sentido=1` o
-`-e Punto=0.2,0.8`. Las barras son negras: pruébalas sobre papel (`-b papel`), que tiene fondo
+`-e Punto=0.2,0.8`. Las barras y el marco son negros: pruébalos sobre papel (`-b papel`), que tiene fondo
 sólido.
 Si cambias el código, edita `src/` y corre `dev/build`, que arma los archivos de `Fuses/`.
 
@@ -261,7 +282,8 @@ title cards with fades, two alternative credit looks, a lower third, a film-look
 per-channel halation, grain, vignette and gate weave, and a lightweight zoom in/zoom out effect
 (a single Transform node) with easing curves and an anchor point, plus a zoom-out-only crash zoom
 with motion blur on by default, and letterbox or pillarbox bars with classic film aspect ratios
-for an adjustment clip. Credits are written as plain text (`Role | Name`, `# Title`,
+for an adjustment clip, and a
+plain black frame that follows the clip's crop, position and zoom. Credits are written as plain text (`Role | Name`, `# Title`,
 `## Closing`, plain lines for departments). It ships as two Lua Fuses plus Edit page templates
 in a `Datitles` folder; run `./install.sh` on macOS or Linux, or copy the files into your Fusion
 folder on Windows. Works on the free version.

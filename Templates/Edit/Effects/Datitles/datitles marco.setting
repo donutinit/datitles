@@ -1,0 +1,151 @@
+{
+	Tools = ordered() {
+		marco = GroupOperator {
+			CtrlWZoom = false,
+			CustomData = {
+				Path = {
+					Map = {
+						["Setting:"] = "Templates:\\Edit\\Effects\\Datitles\\"
+					}
+				},
+			},
+			Inputs = ordered() {
+				MainInput1 = InstanceInput { SourceOp = "Clip", Source = "Input", },
+				Input1 = InstanceInput { SourceOp = "Ventana", Source = "Grosor", Default = 40, },
+				Input2 = InstanceInput { SourceOp = "Ventana", Source = "EnlaceX", Default = 1, },
+				Input3 = InstanceInput { SourceOp = "Ventana", Source = "GrosorDer", Default = 40, },
+				Input4 = InstanceInput { SourceOp = "Ventana", Source = "GrosorY", Default = 40, },
+				Input5 = InstanceInput { SourceOp = "Ventana", Source = "EnlaceY", Default = 1, },
+				Input6 = InstanceInput { SourceOp = "Ventana", Source = "GrosorAba", Default = 40, },
+				Input7 = InstanceInput { SourceOp = "Marco", Source = "Blend", Name = "Opacidad", Default = 1, },
+			},
+			Outputs = {
+				MainOutput1 = InstanceOutput { SourceOp = "Marco", Source = "Output", }
+			},
+			ViewInfo = GroupInfo {
+				Pos = { 0, 0 },
+				Flags = { AllowPan = false, AutoSnap = true, RemoveRouters = true },
+				Direction = "Horizontal",
+				PipeStyle = "Direct",
+				Scale = 1,
+				Offset = { 0, 0 }
+			},
+			Tools = ordered() {
+				Clip = PipeRouter {
+					CtrlWZoom = false,
+					ViewInfo = PipeRouterInfo { Pos = { -220, 0 } },
+				},
+				Encoge = ErodeDilate {
+					CtrlWZoom = false,
+					Inputs = {
+						LockXY = Input { Value = 0, },
+						XAmount = Input { Expression = ":local i = Marco.Input\nlocal w, h = i.OriginalWidth, i.OriginalHeight\nlocal function px(v)\n  return math.floor(v * math.min(w, h) / 1080 + 0.5)\nend\nlocal izq = px(Ventana.Grosor)\nlocal der = Ventana.EnlaceX > 0.5 and izq or px(Ventana.GrosorDer)\nlocal arr = px(Ventana.GrosorY)\nlocal aba = Ventana.EnlaceY > 0.5 and arr or px(Ventana.GrosorAba)\nreturn -(izq + der) / 2 / w", },
+						YAmount = Input { Expression = ":local i = Marco.Input\nlocal w, h = i.OriginalWidth, i.OriginalHeight\nlocal function px(v)\n  return math.floor(v * math.min(w, h) / 1080 + 0.5)\nend\nlocal izq = px(Ventana.Grosor)\nlocal der = Ventana.EnlaceX > 0.5 and izq or px(Ventana.GrosorDer)\nlocal arr = px(Ventana.GrosorY)\nlocal aba = Ventana.EnlaceY > 0.5 and arr or px(Ventana.GrosorAba)\nreturn -(arr + aba) / 2 / w", },
+						Input = Input { SourceOp = "Clip", Source = "Output", },
+					},
+					ViewInfo = OperatorInfo { Pos = { -110, -132 } },
+				},
+				Recorre = Transform {
+					CtrlWZoom = false,
+					Inputs = {
+						Center = Input { Expression = ":local i = Marco.Input\nlocal w, h = i.OriginalWidth, i.OriginalHeight\nlocal function px(v)\n  return math.floor(v * math.min(w, h) / 1080 + 0.5)\nend\nlocal izq = px(Ventana.Grosor)\nlocal der = Ventana.EnlaceX > 0.5 and izq or px(Ventana.GrosorDer)\nlocal arr = px(Ventana.GrosorY)\nlocal aba = Ventana.EnlaceY > 0.5 and arr or px(Ventana.GrosorAba)\nreturn Point(0.5 + (izq - der) / 2 / w, 0.5 + (aba - arr) / 2 / h)", },
+						Input = Input { SourceOp = "Encoge", Source = "Output", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 0, -132 } },
+				},
+				Orilla = BitmapMask {
+					CtrlWZoom = false,
+					Inputs = {
+						Invert = Input { Value = 1, },
+						Channel = Input { Value = FuID { "Alpha" }, },
+						Image = Input { SourceOp = "Recorre", Source = "Output", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 110, -132 } },
+				},
+				Ventana = RectangleMask {
+					CtrlWZoom = false,
+					Inputs = {
+						Invert = Input { Value = 1, },
+						Center = Input { Expression = ":local i = Marco.Input\nlocal w, h = i.OriginalWidth, i.OriginalHeight\nlocal function px(v)\n  return math.floor(v * math.min(w, h) / 1080 + 0.5)\nend\nlocal izq = px(Ventana.Grosor)\nlocal der = Ventana.EnlaceX > 0.5 and izq or px(Ventana.GrosorDer)\nlocal arr = px(Ventana.GrosorY)\nlocal aba = Ventana.EnlaceY > 0.5 and arr or px(Ventana.GrosorAba)\nreturn Point(0.5 + (izq - der) / 2 / w, 0.5 + (aba - arr) / 2 / h)", },
+						Width = Input { Expression = ":local i = Marco.Input\nlocal w, h = i.OriginalWidth, i.OriginalHeight\nlocal function px(v)\n  return math.floor(v * math.min(w, h) / 1080 + 0.5)\nend\nlocal izq = px(Ventana.Grosor)\nlocal der = Ventana.EnlaceX > 0.5 and izq or px(Ventana.GrosorDer)\nlocal arr = px(Ventana.GrosorY)\nlocal aba = Ventana.EnlaceY > 0.5 and arr or px(Ventana.GrosorAba)\nreturn math.max(1 - (izq + der) / w, 0)", },
+						Height = Input { Expression = ":local i = Marco.Input\nlocal w, h = i.OriginalWidth, i.OriginalHeight\nlocal function px(v)\n  return math.floor(v * math.min(w, h) / 1080 + 0.5)\nend\nlocal izq = px(Ventana.Grosor)\nlocal der = Ventana.EnlaceX > 0.5 and izq or px(Ventana.GrosorDer)\nlocal arr = px(Ventana.GrosorY)\nlocal aba = Ventana.EnlaceY > 0.5 and arr or px(Ventana.GrosorAba)\nreturn math.max(1 - (arr + aba) / h, 0)", },
+						EffectMask = Input { SourceOp = "Orilla", Source = "Mask", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 0, -66 } },
+					UserControls = ordered() {
+						Grosor = {
+							LINKS_Name = "Izquierda",
+							LINKID_DataType = "Number",
+							INPID_InputControl = "SliderControl",
+							INP_Default = 40,
+							INP_MinScale = 0,
+							INP_MaxScale = 200,
+							INP_MinAllowed = 0,
+							INPS_ExecuteOnChange = "local v = tool:GetInput('Grosor')\nif tool:GetData('ecoGrosor') == v then return end\ntool:SetData('ecoGrosor', nil)\nif tool:GetInput('EnlaceX') > 0.5 then\n  if tool:GetInput('GrosorDer') ~= v then\n    tool:SetData('ecoGrosorDer', v)\n    tool:SetInput('GrosorDer', v)\n  end\nend",
+						},
+						EnlaceX = {
+							LINKS_Name = "Enlazar izquierda y derecha",
+							LINKID_DataType = "Number",
+							INPID_InputControl = "CheckboxControl",
+							CBC_TriState = false,
+							INP_Integer = true,
+							INP_Default = 1,
+							INPS_ExecuteOnChange = "local v = tool:GetInput('Grosor')\nif tool:GetInput('EnlaceX') > 0.5 then\n  if tool:GetInput('GrosorDer') ~= v then\n    tool:SetData('ecoGrosorDer', v)\n    tool:SetInput('GrosorDer', v)\n  end\nend",
+						},
+						GrosorDer = {
+							LINKS_Name = "Derecha",
+							LINKID_DataType = "Number",
+							INPID_InputControl = "SliderControl",
+							INP_Default = 40,
+							INP_MinScale = 0,
+							INP_MaxScale = 200,
+							INP_MinAllowed = 0,
+							INPS_ExecuteOnChange = "local v = tool:GetInput('GrosorDer')\nif tool:GetData('ecoGrosorDer') == v then return end\ntool:SetData('ecoGrosorDer', nil)\nif tool:GetInput('EnlaceX') > 0.5 then\n  if tool:GetInput('Grosor') ~= v then\n    tool:SetData('ecoGrosor', v)\n    tool:SetInput('Grosor', v)\n  end\nend",
+						},
+						GrosorY = {
+							LINKS_Name = "Arriba",
+							LINKID_DataType = "Number",
+							INPID_InputControl = "SliderControl",
+							INP_Default = 40,
+							INP_MinScale = 0,
+							INP_MaxScale = 200,
+							INP_MinAllowed = 0,
+							INPS_ExecuteOnChange = "local v = tool:GetInput('GrosorY')\nif tool:GetData('ecoGrosorY') == v then return end\ntool:SetData('ecoGrosorY', nil)\nif tool:GetInput('EnlaceY') > 0.5 then\n  if tool:GetInput('GrosorAba') ~= v then\n    tool:SetData('ecoGrosorAba', v)\n    tool:SetInput('GrosorAba', v)\n  end\nend",
+						},
+						EnlaceY = {
+							LINKS_Name = "Enlazar arriba y abajo",
+							LINKID_DataType = "Number",
+							INPID_InputControl = "CheckboxControl",
+							CBC_TriState = false,
+							INP_Integer = true,
+							INP_Default = 1,
+							INPS_ExecuteOnChange = "local v = tool:GetInput('GrosorY')\nif tool:GetInput('EnlaceY') > 0.5 then\n  if tool:GetInput('GrosorAba') ~= v then\n    tool:SetData('ecoGrosorAba', v)\n    tool:SetInput('GrosorAba', v)\n  end\nend",
+						},
+						GrosorAba = {
+							LINKS_Name = "Abajo",
+							LINKID_DataType = "Number",
+							INPID_InputControl = "SliderControl",
+							INP_Default = 40,
+							INP_MinScale = 0,
+							INP_MaxScale = 200,
+							INP_MinAllowed = 0,
+							INPS_ExecuteOnChange = "local v = tool:GetInput('GrosorAba')\nif tool:GetData('ecoGrosorAba') == v then return end\ntool:SetData('ecoGrosorAba', nil)\nif tool:GetInput('EnlaceY') > 0.5 then\n  if tool:GetInput('GrosorY') ~= v then\n    tool:SetData('ecoGrosorY', v)\n    tool:SetInput('GrosorY', v)\n  end\nend",
+						},
+					},
+				},
+				Marco = BrightnessContrast {
+					CtrlWZoom = false,
+					Inputs = {
+						Alpha = Input { Value = 0, },
+						Gain = Input { Value = 0, },
+						Blend = Input { Value = 1, },
+						EffectMask = Input { SourceOp = "Ventana", Source = "Mask", },
+						Input = Input { SourceOp = "Clip", Source = "Output", },
+					},
+					ViewInfo = OperatorInfo { Pos = { 0, 0 } },
+				},
+			},
+		},
+	},
+	ActiveTool = "marco"
+}

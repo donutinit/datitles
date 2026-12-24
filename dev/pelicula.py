@@ -176,7 +176,27 @@ class Graph:
         across = np.clip(np.minimum(x + 1, right) - np.maximum(x, left), 0, 1)
         down = np.clip(np.minimum(y + 1, bottom) - np.maximum(y, top), 0, 1)
         mask = (down[:, None] * across[None, :]).astype(np.float32)
+        mask = 1 - mask if inputs.get("Invert", 0) else mask
+        # Una máscara conectada a otra se une con ella.
+        other = self.src(inputs, "EffectMask")
+        return mask if other is None else np.maximum(mask, other)
+
+    def BitmapMask(self, inputs, name):
+        img = self.src(inputs, "Image")
+        mask = img[..., "Red Green Blue Alpha".split().index(inputs.get("Channel", "Alpha"))]
         return 1 - mask if inputs.get("Invert", 0) else mask
+
+    def ErodeDilate(self, inputs, name):
+        # Solo encoge, con caja; las dos cantidades van en anchos del cuadro. La orilla del cuadro no cuenta.
+        img = out = self.src(inputs, "Input")
+        for axis, key in ((1, "XAmount"), (0, "YAmount")):
+            r = int(round(-inputs.get(key, 0) * self.w))
+            if r > 0:
+                pad = [(0, 0)] * 3
+                pad[axis] = (r, r)
+                wide = np.pad(out, pad, mode="edge")
+                out = np.lib.stride_tricks.sliding_window_view(wide, 2 * r + 1, axis=axis).min(axis=-1)
+        return self.finish(img, out, inputs)
 
 
 def main():

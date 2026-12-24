@@ -165,10 +165,11 @@ class Graph:
         return 1 - mask if inputs.get("Invert", 0) else mask
 
     def RectangleMask(self, inputs, name):
-        # Ancho y alto van en anchos del cuadro, como en Fusion: 1 x 0.5625 cubre un 16:9. Cada píxel
-        # vale lo que el rectángulo le cubre, así que un borde en un píxel entero sale nítido.
+        # El ancho va en anchos del cuadro y el alto en altos, como en Fusion: 1 x 1 cubre el cuadro
+        # (así lo usa Colored Border, que trae Resolve). Cada píxel vale lo que el rectángulo le
+        # cubre, así que un borde en un píxel entero sale nítido.
         cx, cy = inputs.get("Center", [0.5, 0.5])
-        hw, hh = inputs.get("Width", 0.5) * self.w / 2, inputs.get("Height", 0.5) * self.w / 2
+        hw, hh = inputs.get("Width", 0.5) * self.w / 2, inputs.get("Height", 0.5) * self.h / 2
         left, right = cx * self.w - hw, cx * self.w + hw
         top, bottom = (1 - cy) * self.h - hh, (1 - cy) * self.h + hh
         x, y = np.arange(self.w), np.arange(self.h)
